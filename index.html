@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nightdesk | AI call answering and booking for local firms</title>
+<meta name="description" content="We build AI assistants that answer calls, book appointments and follow up leads for clinics, trades, real estate and law offices.">
+<meta name="theme-color" content="#123D33">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23123D33'/%3E%3Cpath d='M8 7h16v18H8z' fill='%23F7BFC9'/%3E%3Cpath d='M12 16l3 3 6-7' fill='none' stroke='%234B0D22' stroke-width='2.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hepta+Slab:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --blotter: #123D33; --blotter-deep: #0B2C25;
+    --pink: #F7BFC9; --canary: #F1DF8E; --mint: #BFDCCB; --sheet: #F1F6F2;
+    --wine: #4B0D22; --wine-soft: #75394A;
+    --display: "Hepta Slab", Rockwell, Georgia, serif;
+    --sans: "Schibsted Grotesk", system-ui, sans-serif;
+    --s1: .5rem; --s2: 1rem; --s3: 1.5rem; --s4: 2.5rem; --s5: 4rem;
+    --section: clamp(5rem, 10vw, 9rem);
+    --spring: cubic-bezier(.2, 1.3, .4, 1);
+    --lift: 0 1px 1px rgba(5,28,22,.18), 0 10px 18px -8px rgba(5,28,22,.32), 0 36px 60px -28px rgba(5,28,22,.55);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .055 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  html { scroll-behavior: smooth; overflow-x: clip; }
+  body.page { background: var(--blotter); color: var(--wine); font: 400 1.0625rem/1.7 var(--sans); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  .wrap { width: min(100% - 2.5rem, 78rem); margin-inline: auto; }
+  .felt { color: var(--sheet); background: var(--grain), radial-gradient(70% 60% at 85% 10%, rgba(74,133,109,.42), transparent 70%), radial-gradient(60% 70% at 0% 100%, rgba(4,24,19,.6), transparent 75%), var(--blotter); }
+  .paper { background: var(--sheet); }
+  .section { padding-block: var(--section); }
+  .title { font: 600 clamp(2.1rem, 4.6vw, 4rem)/1.08 var(--display); letter-spacing: -.03em; text-wrap: balance; }
+  .sub { font: 600 1.35rem/1.3 var(--display); letter-spacing: -.015em; }
+  .intro { max-width: 36rem; margin-top: var(--s2); }
+
+  a, button, summary, input { outline-offset: 4px; }
+  :focus-visible { outline: 3px solid currentColor; }
+  .btn { display: inline-block; padding: .85rem 1.5rem; border-radius: 4px; font-weight: 600; line-height: 1.4; transition: transform .35s var(--spring); }
+  .btn:hover { transform: translateY(-3px) rotate(-1deg); }
+  .btn:active { transform: translateY(1px); }
+  .btn-pink { background: var(--pink); color: var(--wine); }
+  .btn-pink:hover { background: #FFD5DC; }
+  .btn-wine { background: var(--wine); color: #FFF1F3; }
+  .btn-wine:hover { background: #65152F; }
+  .link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; padding-block: .4rem; }
+  .link:hover { text-decoration-thickness: 3px; }
+  .link:active { opacity: .7; }
+  .skip { position: absolute; left: 1rem; top: -5rem; z-index: 10; }
+  .skip:focus { top: 1rem; }
+
+  /* Header and hero */
+  .bar { display: flex; align-items: center; justify-content: space-between; padding-block: var(--s3); }
+  .brand { font: 700 1.35rem/1 var(--display); letter-spacing: -.03em; }
+  .links { display: flex; gap: var(--s4); align-items: center; }
+  .hero-title { font: 600 clamp(2.9rem, 9vw, 8.6rem)/.98 var(--display); letter-spacing: -.055em; padding-top: clamp(2.5rem, 6vw, 5rem); }
+  .hero-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 31rem); gap: var(--s5); align-items: start; padding-top: var(--s4); }
+  .hero-copy { max-width: 31rem; font-size: 1.2rem; line-height: 1.6; padding-top: var(--s2); }
+  .hero-slip { margin-bottom: -7rem; position: relative; z-index: 2; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); align-items: center; margin-top: var(--s4); font-size: 1.0625rem; }
+
+  /* Message slips: torn from a pad along the top edge */
+  .slip { color: var(--wine); filter: drop-shadow(0 2px 1px rgba(5,28,22,.2)) drop-shadow(0 22px 24px rgba(5,28,22,.32)); }
+  .slip-body { background: var(--grain), var(--tint, var(--pink)); padding: 2.4rem clamp(1.25rem, 3vw, 2.25rem) 1.9rem;
+    -webkit-mask: radial-gradient(circle at 50% 0, transparent 5px, #000 5.6px) 0 0 / 18px 100% repeat-x; mask: radial-gradient(circle at 50% 0, transparent 5px, #000 5.6px) 0 0 / 18px 100% repeat-x; }
+  .fan { position: relative; transform: rotate(2.2deg); }
+  .fan::before, .fan::after { content: ""; position: absolute; inset: 8px 0 0; background: var(--canary); transform: rotate(3.4deg); transform-origin: 20% 0; }
+  .fan::after { background: var(--sheet); transform: rotate(-2.6deg); z-index: -1; }
+  .fan .slip-body { position: relative; z-index: 1; }
+  .field { display: grid; grid-template-columns: 5rem 1fr; align-items: baseline; border-bottom: 1px solid rgba(75,13,34,.4); padding-block: .5rem; }
+  .field dt { font-size: .9375rem; color: var(--wine-soft); }
+  .field dd { font: 500 1.0625rem/1.4 var(--display); }
+  .ticks { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem 1rem; margin-block: 1.25rem; }
+  .ticks li { display: flex; align-items: center; gap: .65rem; }
+  .ticks svg { width: 1.3rem; height: 1.3rem; flex: none; overflow: visible; }
+  .ticks rect { fill: none; stroke: var(--wine); stroke-width: 1.5; }
+  .ticks path { fill: none; stroke: var(--wine); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mark { transform-origin: 40% 80%; animation: tick .45s var(--spring) both; animation-delay: calc(.5s + var(--i) * .28s); }
+  @keyframes tick { from { opacity: 0; transform: scale(.2) rotate(-25deg); } }
+
+  /* One night */
+  .night { padding-top: calc(var(--section) + 6rem); }
+  .log { margin-top: var(--s5); }
+  .log li { display: grid; grid-template-columns: 13rem 1fr 1fr; gap: var(--s4); padding-block: 2rem; border-top: 2px solid var(--wine); align-items: start; }
+  .time { font: 500 2.5rem/1 var(--display); letter-spacing: -.05em; }
+  .time small { font-size: 1.0625rem; letter-spacing: 0; }
+  .said { background: var(--mint); padding: 1rem 1.25rem; border-radius: 4px 18px 18px 18px; }
+
+  /* Stack of slips by trade */
+  .stack { display: grid; gap: var(--s4); margin-top: var(--s5); }
+  .card { transform: rotate(var(--r)); }
+  .card .slip-body { display: grid; grid-template-columns: 1fr 1.35fr; gap: var(--s5); padding-block: 3.25rem 3rem; min-height: 29rem; }
+  .card h3 { font: 600 clamp(2.2rem, 4.8vw, 4.25rem)/1 var(--display); letter-spacing: -.05em; }
+  .who { margin-top: var(--s2); max-width: 22rem; }
+  .duties div { padding-block: .85rem; border-bottom: 1px solid rgba(75,13,34,.4); }
+  .duties div:first-child { padding-top: 0; }
+  .duties dt { font: 600 1.0625rem/1.5 var(--display); }
+  .duties dd { line-height: 1.55; }
+  @media (min-width: 901px) and (min-height: 700px) {
+    .card { position: sticky; top: calc(2.5rem + var(--n) * 1.4rem); }
+  }
+
+  /* Missed-call estimate */
+  .cost { background: var(--grain), radial-gradient(60% 80% at 100% 0, rgba(255,226,231,.8), transparent 70%), radial-gradient(50% 70% at 0 100%, rgba(236,150,168,.5), transparent 70%), var(--pink); }
+  .cost-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(2.5rem, 7vw, 7rem); align-items: end; }
+  .control { margin-top: var(--s3); }
+  .control > div { display: flex; justify-content: space-between; gap: 1rem; }
+  .control output { font: 600 1.125rem/1.5 var(--display); }
+  .range { width: 100%; height: 2.25rem; accent-color: var(--wine); cursor: pointer; }
+  .range:hover { accent-color: #7A1C3B; }
+  .range:active { cursor: grabbing; }
+  .total { font: 600 clamp(4rem, 11.5vw, 10.5rem)/1 var(--display); letter-spacing: -.07em; margin-block: .5rem 1rem; font-variant-numeric: tabular-nums; }
+
+  .total.long { font-size: clamp(3.4rem, 9vw, 8rem); }
+
+  /* Steps, questions, close */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); margin-top: var(--s5); }
+  .steps li > span { display: block; font: 500 5rem/1 var(--display); letter-spacing: -.06em; color: var(--blotter); margin-bottom: var(--s2); }
+  .steps .sub { margin-bottom: var(--s1); }
+  .faq { display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--s5); padding-top: 0; }
+  .faq details { border-bottom: 2px solid var(--wine); }
+  .faq summary { display: flex; justify-content: space-between; gap: 1.5rem; align-items: center; padding-block: 1.25rem; cursor: pointer; list-style: none; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:hover { color: #8A2445; }
+  .faq summary:active { opacity: .7; }
+  .faq summary svg { width: 1.1rem; flex: none; transition: transform .35s var(--spring); }
+  .faq details[open] summary svg { transform: rotate(45deg); }
+  .faq details p { padding-bottom: 1.5rem; max-width: 38rem; }
+  .close-title { font: 600 clamp(2.7rem, 8vw, 7.5rem)/1 var(--display); letter-spacing: -.055em; text-wrap: balance; }
+  .close-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--s4); margin-top: var(--s4); }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s2) var(--s4); padding-block: var(--s4); }
+
+  @media (max-width: 900px) {
+    .links .opt { display: none; }
+    .hero-row, .cost-grid, .faq { grid-template-columns: 1fr; }
+    .hero-row { gap: var(--s4); }
+    .hero-slip { width: min(100%, 31rem); }
+    .fan { transform: rotate(1deg); }
+    .fan::before { transform: rotate(1.6deg); }
+    .fan::after { transform: rotate(-1.4deg); }
+    .log li { grid-template-columns: 1fr; gap: var(--s2); }
+    .card .slip-body { grid-template-columns: 1fr; gap: var(--s4); min-height: 0; padding-block: 2.75rem 2rem; }
+    .card { transform: none; }
+    .steps { grid-template-columns: 1fr; }
+    .faq { gap: var(--s3); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .mark { animation: none; }
+    .btn, .faq summary svg { transition: none; }
+  }
+</style>
+</head>
+<body class="page">
+<a class="skip btn btn-pink" href="#main">Skip to content</a>
+
+<div class="felt">
+  <header class="wrap bar">
+    <a class="brand" href="#main">Nightdesk</a>
+    <nav class="links" aria-label="Main">
+      <a class="link opt" href="#night">One night</a>
+      <a class="link opt" href="#work">What we automate</a>
+      <a class="link opt" href="#cost">Missed-call cost</a>
+      <a class="link" href="#book">Book a call</a>
+    </nav>
+  </header>
+
+  <section class="wrap" id="main">
+    <h1 class="hero-title">While you were out, we picked&nbsp;up.</h1>
+    <div class="hero-row">
+      <div class="hero-copy">
+        <p>We build AI assistants for local firms. They answer the phone, book the job and follow up, so work that arrives after hours is in your calendar by morning.</p>
+        <div class="actions">
+          <a class="btn btn-pink" href="#book">Book a call</a>
+          <a class="link" href="#night">See one night’s work</a>
+        </div>
+      </div>
+      <figure class="slip hero-slip">
+        <div class="fan">
+          <div class="slip-body">
+            <figcaption class="flex justify-between items-baseline gap-4 mb-3"><span class="sub">Phone message</span><span>Example</span></figcaption>
+            <dl>
+              <div class="field"><dt>For</dt><dd>Dan, Hartley Plumbing</dd></div>
+              <div class="field"><dt>From</dt><dd>New customer, leaking boiler</dd></div>
+              <div class="field"><dt>Time</dt><dd>9:47 pm</dd></div>
+            </dl>
+            <ul class="ticks">
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/><path class="mark" style="--i:0" d="M4 10l5 5L20-1"/></svg>Answered</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/><path class="mark" style="--i:1" d="M4 10l5 5L20-1"/></svg>Urgent</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/><path class="mark" style="--i:2" d="M4 10l5 5L20-1"/></svg>Visit booked</li>
+              <li><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18"/></svg>Call them back<span class="sr-only"> (not needed)</span></li>
+            </ul>
+            <p>Water on the kitchen floor. They’ve turned the valve off and it has stopped. You’re booked in for 7:30 tomorrow morning.</p>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+</div>
+
+<main>
+  <section class="paper night section" id="night">
+    <div class="wrap">
+      <h2 class="title">What happens while you sleep</h2>
+      <p class="intro">Four local firms, one ordinary night. These are examples of what an assistant can handle.</p>
+      <ol class="log">
+        <li><p class="time">8:15 <small>pm</small></p><div><h3 class="sub">A patient cancels, and the gap is filled</h3><p class="mt-2">The dental clinic loses its 10 am. The assistant offers the slot to the waiting list and takes the first yes.</p></div><p class="said">“Hi Priya, a 10 am check-up has opened up tomorrow. Reply yes and it’s yours.”</p></li>
+        <li><p class="time">11:20 <small>pm</small></p><div><h3 class="sub">A buyer asks about a listing</h3><p class="mt-2">They found the house online after dinner. The assistant answers from the listing, checks their budget and offers viewing times.</p></div><p class="said">“Yes, it has parking for two. Would Saturday at 11 or 2 suit you for a viewing?”</p></li>
+        <li><p class="time">2:40 <small>am</small></p><div><h3 class="sub">Someone needs a solicitor</h3><p class="mt-2">The assistant takes the facts and gives no legal advice. Because it’s urgent, it alerts the solicitor on call.</p></div><p class="said">“I can’t advise you myself, but I’ve passed this to the solicitor on call. Is this the best number to reach you?”</p></li>
+        <li><p class="time">7:00 <small>am</small></p><div><h3 class="sub">You read one message with your coffee</h3><p class="mt-2">Everything from the night is in your calendar and customer list. You only get the parts that need a person.</p></div><p class="said">“Two new jobs booked. One quote accepted. Mrs Okafor would like you to call her before noon.”</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="felt section" id="work">
+    <div class="wrap">
+      <h2 class="title">The jobs we take off your desk</h2>
+      <p class="intro">The same four jobs, done the way your kind of business needs them.</p>
+      <div class="stack">
+        <article class="slip card" style="--n:0;--r:-.7deg;--tint:var(--pink)"><div class="slip-body">
+          <div><h3>Trades</h3><p class="who">For plumbers, electricians, roofers and anyone whose hands are full when the phone rings.</p></div>
+          <dl class="duties">
+            <div><dt>Answering calls</dt><dd>Tells a burst pipe from a dripping tap, takes the address, and rings you only for real emergencies.</dd></div>
+            <div><dt>Booking and reminders</dt><dd>Books jobs around travel time and texts customers the evening before.</dd></div>
+            <div><dt>Following up</dt><dd>Checks in on quotes that have gone quiet and books the job when the customer says yes.</dd></div>
+            <div><dt>Reviews and admin</dt><dd>Asks for a review when a job is finished and turns your site notes into a draft invoice.</dd></div>
+          </dl></div></article>
+        <article class="slip card" style="--n:1;--r:.6deg;--tint:var(--canary)"><div class="slip-body">
+          <div><h3>Clinics</h3><p class="who">For dental, physio and private practices with a front desk that can’t be everywhere.</p></div>
+          <dl class="duties">
+            <div><dt>Answering calls</dt><dd>Answers questions about opening hours, prices and new patients, and passes anything clinical to your team.</dd></div>
+            <div><dt>Booking and reminders</dt><dd>Books the right appointment length, sends reminders and offers cancelled slots to your waiting list.</dd></div>
+            <div><dt>Following up</dt><dd>Invites patients back when a check-up is due and helps them pick a time.</dd></div>
+            <div><dt>Reviews and admin</dt><dd>Asks for feedback after a visit and sends new-patient forms ahead of the first one.</dd></div>
+          </dl></div></article>
+        <article class="slip card" style="--n:2;--r:-.4deg;--tint:var(--sheet)"><div class="slip-body">
+          <div><h3>Real estate</h3><p class="who">For agents who lose evening enquiries to whoever replies first.</p></div>
+          <dl class="duties">
+            <div><dt>Answering calls</dt><dd>Answers questions about each listing and finds out whether the caller is buying, selling or renting.</dd></div>
+            <div><dt>Booking and reminders</dt><dd>Arranges viewings around your agents’ calendars and confirms with both sides.</dd></div>
+            <div><dt>Following up</dt><dd>Replies to portal enquiries straight away and checks in with buyers after each viewing.</dd></div>
+            <div><dt>Reviews and admin</dt><dd>Collects viewing feedback and turns it into a short update for the seller.</dd></div>
+          </dl></div></article>
+        <article class="slip card" style="--n:3;--r:.4deg;--tint:var(--mint)"><div class="slip-body">
+          <div><h3>Law offices</h3><p class="who">For small practices where a new enquiry often lands while everyone is in a meeting.</p></div>
+          <dl class="duties">
+            <div><dt>Answering calls</dt><dd>Takes the facts of a new enquiry without giving legal advice, and alerts you if it’s urgent.</dd></div>
+            <div><dt>Booking and reminders</dt><dd>Books consultations with the right person and tells clients which documents to bring.</dd></div>
+            <div><dt>Following up</dt><dd>Checks in with people who enquired but haven’t booked a consultation.</dd></div>
+            <div><dt>Reviews and admin</dt><dd>Gathers intake details before the meeting, ready for your team to check.</dd></div>
+          </dl></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cost section" id="cost">
+    <div class="wrap cost-grid">
+      <div>
+        <h2 class="title">What do missed calls cost you?</h2>
+        <p class="intro">Use your own numbers. A rough guess is fine.</p>
+        <div class="control"><div><label for="calls">Missed calls a week</label><output for="calls" id="o-calls">8</output></div><input class="range" id="calls" type="range" min="1" max="60" value="8"></div>
+        <div class="control"><div><label for="rate">Share that would become customers</label><output for="rate" id="o-rate">25%</output></div><input class="range" id="rate" type="range" min="5" max="100" step="5" value="25"></div>
+        <div class="control"><div><label for="value">Average value of a customer</label><output for="value" id="o-value">$300</output></div><input class="range" id="value" type="range" min="50" max="5000" step="50" value="300"></div>
+      </div>
+      <div>
+        <p class="sub">You could be missing about</p>
+        <p class="total" id="total" aria-live="polite">$2,600</p>
+        <p class="sub">in work every month.</p>
+        <p class="intro">This is an estimate from the numbers you entered, using 52 weeks a year. An assistant won’t win back every call.</p>
+        <a class="btn btn-wine mt-8" href="#book">Book a call</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="paper">
+    <section class="wrap section" id="how">
+      <h2 class="title">From first call to first night on duty</h2>
+      <ol class="steps">
+        <li><span aria-hidden="true">1</span><h3 class="sub">We map how you work</h3><p>You talk us through your calls, calendar and prices. We agree which jobs the assistant takes and which stay with you.</p></li>
+        <li><span aria-hidden="true">2</span><h3 class="sub">We build it, you try to break it</h3><p>You ring it, interrupt it and ask it awkward questions. It doesn’t speak to a customer until you’re happy.</p></li>
+        <li><span aria-hidden="true">3</span><h3 class="sub">It starts, and we stay</h3><p>We review real conversations with you, fix weak answers and add new jobs once the first ones run well.</p></li>
+      </ol>
+    </section>
+    <section class="wrap section faq" id="questions">
+      <h2 class="title">Fair questions</h2>
+      <div>
+        <details open><summary class="sub">What if the assistant can’t help?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="2"/></svg></summary><p>It says so, takes a message and passes it to a person. You decide what counts as urgent and who gets the call.</p></details>
+        <details><summary class="sub">Will callers know it’s AI?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="2"/></svg></summary><p>Yes. It introduces itself as your AI assistant at the start. People mostly want their problem sorted, and being upfront keeps their trust.</p></details>
+        <details><summary class="sub">Do I have to change my phone number or software?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="2"/></svg></summary><p>Usually not. Most phone lines can forward calls, and we aim to work with the calendar and customer list you already use. We’ll check yours on the first call.</p></details>
+        <details><summary class="sub">What does it cost, and how long does it take?<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1v14M1 8h14" stroke="currentColor" stroke-width="2"/></svg></summary><p>It depends on how many jobs the assistant takes on and which tools it connects to. After the first call, you get a written price and a start date before you commit.</p></details>
+      </div>
+    </section>
+  </div>
+
+  <section class="felt section" id="book">
+    <div class="wrap">
+      <h2 class="close-title">Let the phone ring. It’s covered.</h2>
+      <div class="close-row">
+        <p class="intro">Tell us what happens when your phone rings and nobody can pick up. We’ll tell you what an assistant could handle, and what it shouldn’t.</p>
+        <div><a class="btn btn-pink" id="book-link" href="#book">Book a call</a></div>
+      </div>
+      <p class="mt-6" id="book-status" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="cost">
+  <div class="wrap foot">
+    <p class="brand">Nightdesk</p>
+    <nav class="flex flex-wrap gap-x-6" aria-label="Footer">
+      <a class="link" href="#night">One night</a><a class="link" href="#work">What we automate</a><a class="link" href="#how">How it works</a><a class="link" href="#questions">Questions</a>
+    </nav>
+    <a class="link" href="mailto:hello@example.com">hello@example.com</a>
+  </div>
+</footer>
+
+<script>
+  // Paste your Calendly or Cal.com link between the quotes to connect booking.
+  const BOOKING_URL = '';
+  const $ = (s) => document.querySelector(s);
+
+  if (BOOKING_URL) $('#book-link').href = BOOKING_URL;
+  else $('#book-link').addEventListener('click', (e) => {
+    e.preventDefault();
+    $('#book-status').textContent = 'Online booking isn’t connected yet. Add your booking link to switch this on.';
+  });
+
+  const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  function estimate() {
+    const c = +$('#calls').value, r = +$('#rate').value, v = +$('#value').value;
+    $('#o-calls').textContent = c; $('#o-rate').textContent = r + '%'; $('#o-value').textContent = money(v);
+    const t = c * 52 / 12 * r / 100 * v;
+    $('#total').textContent = t >= 1e6 ? '$' + (t / 1e6).toFixed(1) + 'm' : money(t);
+    $('#total').classList.toggle('long', t >= 99999.5 && t < 1e6);
+  }
+  document.querySelectorAll('.range').forEach((i) => i.addEventListener('input', estimate));
+  estimate();
+</script>
+</body>
+</html>
